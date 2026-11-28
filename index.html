@@ -1,0 +1,654 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi mascota virtall ♡</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root{
+ --pink:#e9a9bd;--deep:#b96f8c;--cream:#fff8f2;
+ --brown:#745866;--green:#9db99c;--gold:#e9bd68;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:linear-gradient(135deg,#f8dce5,#f4e8df);
+ color:var(--brown);font-family:Nunito,sans-serif;min-height:100vh;
+}
+button{font:inherit;cursor:pointer;border:0}
+button:active{transform:scale(.96)}
+#app{max-width:1200px;margin:auto;padding:18px}
+header{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;flex-wrap:wrap;margin-bottom:15px;
+}
+.logo{font-size:clamp(20px,4vw,30px);font-weight:900;color:#a75e7d}
+.logo small{display:block;font-size:11px;letter-spacing:3px;font-weight:700}
+.pill{background:#fff9;padding:10px 16px;border-radius:30px;font-weight:900}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px}
+.panel{background:#fff9;border:1px solid #fff;border-radius:24px;padding:16px;box-shadow:0 10px 30px #a96f7920}
+.room{
+ height:540px;position:relative;overflow:hidden;border-radius:20px;
+ background:linear-gradient(#f7dce2 0 67%,#d6b5a6 67%);
+ border:5px solid #fff;isolation:isolate;
+}
+.wallpaper{
+ position:absolute;inset:0 0 33%;opacity:.25;
+ background-image:radial-gradient(#fff 1.5px,transparent 1.5px);
+ background-size:23px 23px;
+}
+.window{
+ position:absolute;top:35px;left:8%;width:150px;height:155px;
+ border:9px solid #fff8f0;border-radius:75px 75px 8px 8px;
+ background:linear-gradient(#b8d7dc,#eaf1d7);overflow:hidden;
+ box-shadow:0 5px 12px #946c7130;
+}
+.window:before,.window:after{content:"";position:absolute;background:#fff9}
+.window:before{width:7px;height:100%;left:50%}
+.window:after{height:7px;width:100%;top:50%}
+.sun{position:absolute;right:17px;top:18px;width:35px;height:35px;background:#ffe7a5;border-radius:50%}
+.wall-picture{
+ position:absolute;top:55px;right:12%;width:90px;height:110px;
+ border:8px solid #fff6e9;background:#f3c3d1;border-radius:7px;
+ display:grid;place-items:center;font-size:40px;box-shadow:0 4px 10px #9a647733
+}
+.shelf{position:absolute;top:230px;right:7%;width:145px;height:12px;background:#b47e71;border-radius:5px}
+.shelf:before{content:"🪴　🧸　🌷";position:absolute;bottom:8px;left:4px;font-size:25px;white-space:nowrap}
+.bed{
+ position:absolute;bottom:68px;right:4%;width:43%;height:110px;
+ background:#f3c4d2;border-radius:22px 22px 12px 12px;
+ border-bottom:13px solid #b98091;box-shadow:0 8px 0 #a36f80;
+}
+.bed:before{content:"";position:absolute;left:8px;top:-27px;width:65px;height:48px;background:#fff3e9;border-radius:14px}
+.bed:after{content:"";position:absolute;right:15px;top:18px;width:75%;height:55px;background:#f8dce3;border-radius:12px}
+.rug{
+ position:absolute;bottom:12px;left:23%;width:48%;height:75px;
+ border-radius:50%;background:#f4c8d2;border:5px solid #fff3e8;
+}
+.tree{position:absolute;bottom:75px;left:4%;font-size:95px;filter:drop-shadow(0 5px 4px #815b5b30)}
+.plant{position:absolute;bottom:78px;right:3%;font-size:44px}
+.room-label{position:absolute;top:12px;left:15px;background:#fff9;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:900}
+#decorLayer{position:absolute;inset:0;z-index:4;pointer-events:none}
+.decor{
+ position:absolute;transform:translate(-50%,-50%);font-size:38px;
+ cursor:grab;user-select:none;pointer-events:auto;touch-action:none;
+ filter:drop-shadow(0 3px 3px #6543);
+}
+.decor.selected{outline:2px dashed #b96f8c;border-radius:12px}
+#petWrap{
+ position:absolute;z-index:5;left:45%;bottom:80px;width:155px;height:185px;
+ transform:translateX(-50%);transition:left .35s ease,bottom .4s ease;
+ cursor:pointer;filter:drop-shadow(0 8px 5px #70515a35);
+}
+#petWrap.walking{animation:hop .35s infinite alternate}
+@keyframes hop{to{transform:translate(-50%,-12px)}}
+#petWrap.sleeping{bottom:88px;left:76%;transform:translateX(-50%) scale(.8) rotate(90deg)}
+#petWrap.happy{animation:bounce .45s 3}
+@keyframes bounce{50%{transform:translate(-50%,-25px) rotate(8deg)}}
+.rabbit{width:100%;height:100%;overflow:visible}
+.ear{transform-origin:50% 90%;animation:ears 3s infinite ease-in-out}
+.ear.right{animation-delay:.4s}
+@keyframes ears{50%{transform:rotate(7deg)}}
+.eye{fill:#59434b}
+.rabbit.sleep .eye{opacity:0}
+.blush{fill:#f4a9bd;opacity:.7}
+#speech{
+ position:absolute;z-index:8;bottom:270px;left:50%;transform:translateX(-50%);
+ background:white;padding:10px 15px;border-radius:18px;box-shadow:0 4px 15px #79515a30;
+ font-weight:900;font-size:13px;white-space:nowrap;display:none;
+}
+#speech:after{content:"";position:absolute;bottom:-8px;left:50%;border:8px solid transparent;border-top-color:white;border-bottom:0}
+.room-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.action{
+ background:#fff;border:1px solid #f1d4dc;border-radius:15px;padding:10px 13px;
+ color:#885c70;font-weight:900;flex:1;min-width:85px;
+}
+.action.primary{background:#bd7892;color:white}
+.action:disabled{opacity:.45;cursor:not-allowed}
+.sidebar{display:flex;flex-direction:column;gap:13px}
+h2{font-size:17px;margin:0 0 12px;color:#a75e7d}
+.stat{margin:10px 0}
+.statline{display:flex;justify-content:space-between;font-size:12px;font-weight:900;margin-bottom:5px}
+.bar{height:11px;background:#f1e2e5;border-radius:20px;overflow:hidden}
+.fill{height:100%;width:80%;border-radius:20px;transition:width .4s}
+.fill.love{background:#e99bb5}.fill.energy{background:#e8bf72}
+.fill.happy{background:#a7c99f}.fill.food{background:#e8a77d}
+.fill.water{background:#91c5d3}.fill.health{background:#cf8ca0}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.menu button{padding:12px 5px;background:#fff;border-radius:14px;color:#885c70;font-weight:900}
+.menu button span{display:block;font-size:23px;margin-bottom:4px}
+.coins{color:#a97828}
+.small{font-size:11px;color:#a17e8a}
+.modal{
+ display:none;position:fixed;inset:0;z-index:20;background:#543b4b80;
+ align-items:center;justify-content:center;padding:16px;
+}
+.modal.open{display:flex}
+.modalbox{
+ width:min(620px,100%);max-height:85vh;overflow:auto;
+ background:#fff8f4;border-radius:24px;padding:22px;box-shadow:0 15px 50px #4e344555;
+}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.close{background:#f3dce3;border-radius:50%;width:34px;height:34px;font-weight:900}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+.item{
+ background:white;border:1px solid #f1dce2;border-radius:16px;padding:12px;text-align:center;
+}
+.item .emoji{font-size:35px}
+.item strong{display:block;font-size:13px;margin:5px 0}
+.item p{font-size:11px;margin:3px}
+.item button{background:#bd7892;color:white;border-radius:10px;padding:7px 10px;font-weight:900;margin-top:7px}
+.item button:disabled{background:#c9b9be}
+#gameArea{
+ height:330px;position:relative;border-radius:18px;overflow:hidden;
+ background:linear-gradient(#b9dce4,#d9edc7 65%,#9dc28e);
+ border:4px solid white;touch-action:manipulation;
+}
+.starTarget{position:absolute;font-size:30px;cursor:pointer;animation:twinkle .8s infinite alternate}
+@keyframes twinkle{to{transform:scale(1.25) rotate(15deg)}}
+.gamehud{display:flex;justify-content:space-between;font-weight:900;margin:10px 0}
+#deadScreen{
+ display:none;position:fixed;inset:0;background:#614655eF;z-index:50;
+ align-items:center;justify-content:center;text-align:center;padding:20px;color:white;
+}
+#deadScreen.show{display:flex}
+.deadbox{max-width:400px;background:#fff8f4;color:#80596b;border-radius:25px;padding:30px}
+.deadbox .big{font-size:65px}
+#reviveBtn{background:#bd7892;color:white;padding:14px 25px;border-radius:15px;font-weight:900}
+footer{text-align:center;padding:20px;font-size:11px;color:#a47c8c}
+@media(max-width:800px){
+ .layout{grid-template-columns:1fr}
+ .room{height:470px}
+ .sidebar{display:grid;grid-template-columns:1fr 1fr}
+ .sidebar .panel:first-child{grid-column:1/-1}
+}
+@media(max-width:480px){
+ #app{padding:9px}.room{height:420px}
+ .window{width:105px;height:125px}
+ #petWrap{width:125px;height:155px}
+ .bed{width:48%}.tree{font-size:70px}
+ .sidebar{display:flex}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="logo">♡ Nuestra mascota virtual mi amor <small>Nuestro conejito</small></div>
+ <div class="pill coins">🪙 <span id="coinCount">50</span> monedas</div>
+ <div class="pill">⭐ Nivel <span id="level">1</span></div>
+</header>
+
+<div class="layout">
+ <main class="panel">
+  <div class="room" id="room">
+   <div class="wallpaper"></div>
+   <div class="window"><div class="sun"></div></div>
+   <div class="wall-picture">🌸</div>
+   <div class="shelf"></div>
+   <div class="tree">🌸</div>
+   <div class="bed"></div>
+   <div class="rug"></div>
+   <div class="plant">🪴</div>
+   <div class="room-label">🏡 Mi habitación</div>
+   <div id="decorLayer"></div>
+   <div id="speech"></div>
+   <div id="petWrap" onclick="petRabbit()">
+    <svg class="rabbit" id="rabbitSvg" viewBox="0 0 180 210">
+     <g id="costumeBack"></g>
+     <ellipse cx="90" cy="177" rx="61" ry="25" fill="#fff"/>
+     <ellipse cx="90" cy="122" rx="54" ry="62" fill="#fff"/>
+     <ellipse cx="55" cy="45" rx="21" ry="57" fill="#fff" class="ear"/>
+     <ellipse cx="55" cy="45" rx="12" ry="44" fill="#f4b7c9" class="ear"/>
+     <ellipse cx="124" cy="45" rx="21" ry="57" fill="#fff" class="ear right"/>
+     <ellipse cx="124" cy="45" rx="12" ry="44" fill="#f4b7c9" class="ear right"/>
+     <circle cx="90" cy="111" r="54" fill="#fff"/>
+     <ellipse cx="70" cy="113" rx="5" ry="7" class="eye"/>
+     <ellipse cx="110" cy="113" rx="5" ry="7" class="eye"/>
+     <ellipse cx="90" cy="129" rx="7" ry="5" fill="#ed9caf"/>
+     <path d="M90 134 Q82 144 76 137 M90 134 Q98 144 104 137" fill="none" stroke="#76515d" stroke-width="2.5" stroke-linecap="round"/>
+     <ellipse cx="57" cy="130" rx="12" ry="7" class="blush"/>
+     <ellipse cx="123" cy="130" rx="12" ry="7" class="blush"/>
+     <ellipse cx="42" cy="171" rx="18" ry="12" fill="#fff"/>
+     <ellipse cx="138" cy="171" rx="18" ry="12" fill="#fff"/>
+     <circle cx="143" cy="174" r="14" fill="#fff"/>
+     <g id="costumeFront"></g>
+     <path d="M76 54 Q90 43 104 54" fill="none" stroke="#e9a9bd" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+   </div>
+  </div>
+
+  <div class="room-controls">
+   <button class="action" onclick="feed('carrot')">🥕 Dar zanahoria</button>
+   <button class="action" onclick="feed('strawberry')">🍓 Fresa</button>
+   <button class="action" onclick="giveWater()">💧 Agua</button>
+   <button class="action" onclick="petRabbit()">♡ Acariciar</button>
+   <button class="action" onclick="sleepRabbit()">🌙 Dormir</button>
+   <button class="action" onclick="wakeRabbit()">☀️ Despertar</button>
+  </div>
+  <p class="small">Amor, toca el suelo de la habitación para que Copito camine hasta allí. También puedes acariciarlo tocándolo directamente.</p>
+ </main>
+
+ <aside class="sidebar">
+  <section class="panel">
+   <h2>♡ Estado de Copito</h2>
+   <div class="stat"><div class="statline"><span>♡ Cariño</span><span id="loveNum">85</span></div><div class="bar"><div class="fill love" id="loveBar"></div></div></div>
+   <div class="stat"><div class="statline"><span>⚡ Energía</span><span id="energyNum">85</span></div><div class="bar"><div class="fill energy" id="energyBar"></div></div></div>
+   <div class="stat"><div class="statline"><span>☀️ Felicidad</span><span id="happyNum">85</span></div><div class="bar"><div class="fill happy" id="happyBar"></div></div></div>
+   <div class="stat"><div class="statline"><span>🥕 Hambre</span><span id="foodNum">80</span></div><div class="bar"><div class="fill food" id="foodBar"></div></div></div>
+   <div class="stat"><div class="statline"><span>💧 Hidratación</span><span id="waterNum">85</span></div><div class="bar"><div class="fill water" id="waterBar"></div></div></div>
+   <div class="stat"><div class="statline"><span>♡ Salud</span><span id="healthNum">100</span></div><div class="bar"><div class="fill health" id="healthBar"></div></div></div>
+   <p class="small" id="mood">Copito está feliz de verte.</p>
+  </section>
+  <section class="panel">
+   <h2>✿ Un mundo</h2>
+   <div class="menu">
+    <button onclick="openShop()"><span>🛍️</span>Tienda</button>
+    <button onclick="openWardrobe()"><span>🎀</span>Vestuario</button>
+    <button onclick="openInventory()"><span>🎒</span>Inventario</button>
+    <button onclick="openDecor()"><span>🪴</span>Decorar</button>
+    <button onclick="startGame()"><span>⭐</span>Minijuego</button>
+    <button onclick="dailyReward()"><span>🎁</span>Regalo</button>
+   </div>
+  </section>
+  <section class="panel">
+   <h2>🌱 Crecimiento</h2>
+   <div class="statline"><span>Experiencia</span><span id="xpText">0 / 100</span></div>
+   <div class="bar"><div class="fill happy" id="xpBar"></div></div>
+   <p class="small" id="growthText">Nuestro conejito está comenzando su aventura.</p>
+  </section>
+ </aside>
+</div>
+<footer>Un pequeño universo para cuidar, descubrir y llenar de cariño ♡</footer>
+</div>
+
+<div class="modal" id="modal">
+ <div class="modalbox">
+  <div class="modalhead"><h2 id="modalTitle">Tienda</h2><button class="close" onclick="closeModal()">×</button></div>
+  <div id="modalContent"></div>
+ </div>
+</div>
+
+<div id="deadScreen">
+ <div class="deadbox">
+  <div class="big">🐰</div>
+  <h2>Amor, conejito necesita tu ayuda</h2>
+  <p>Su aventura se ha detenido. Puedes darle otra oportunidad.</p>
+  <p><strong>Presiona REANIMAR 7 veces.</strong></p>
+  <h2 id="reviveCount">0 / 7</h2>
+  <button id="reviveBtn" onclick="revive()">♡ REANIMAR</button>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const clamp=n=>Math.max(0,Math.min(100,n));
+const defaultState={
+ name:"Copito",coins:50,level:1,xp:0,
+ love:85,energy:85,happy:85,food:80,water:85,health:100,
+ dead:false,revives:0,last:Date.now(),lastReward:"",
+ costume:"none",
+ inventory:{carrot:3,strawberry:2,decor:[],costumes:[]},
+ decorations:[],
+ gameWins:0
+};
+let state=load();
+let sleeping=false,walking=false,decorMode=false,selectedDecor=null;
+let gameTimer=null,gameScore=0,gameTime=20,gameLevel=1,gameActive=false;
+
+function load(){
+ try{
+  const s=JSON.parse(localStorage.getItem("copitoSave"));
+  return s?{...structuredClone(defaultState),...s,inventory:{...defaultState.inventory,...s.inventory}}:structuredClone(defaultState);
+ }catch(e){return structuredClone(defaultState)}
+}
+function save(){
+ state.last=Date.now();
+ localStorage.setItem("copitoSave",JSON.stringify(state));
+}
+function addXP(n){
+ state.xp+=n;
+ while(state.xp>=100){
+  state.xp-=100;state.level++;state.coins+=20;
+  say("¡Subí de nivel! ¡Gracias por cuidarme! ⭐");
+ }
+}
+function render(){
+ $("coinCount").textContent=state.coins;
+ $("level").textContent=state.level;
+ ["love","energy","happy","food","water","health"].forEach(k=>{
+  $(k+"Num").textContent=Math.round(state[k]);
+  $(k+"Bar").style.width=state[k]+"%";
+ });
+ $("xpText").textContent=state.xp+" / 100";
+ $("xpBar").style.width=state.xp+"%";
+ $("growthText").textContent=
+ state.level<4?"Copito está creciendo poquito a poquito.":
+ state.level<8?"¡Copito ya está creciendo!":"¡Copito es todo un conejito grande!";
+ const scale=1+(Math.min(state.level-1,10)*.025);
+ $("petWrap").style.setProperty("--growth",scale);
+ $("petWrap").style.width=(155*scale)+"px";
+ $("petWrap").style.height=(185*scale)+"px";
+ $("mood").textContent=moodText();
+ $("petWrap").classList.toggle("sleeping",sleeping);
+ $("rabbitSvg").classList.toggle("sleep",sleeping);
+ updateCostume();
+}
+function moodText(){
+ if(state.health<35)return"Amor no me siento muy bien. Cuídame.";
+ if(state.food<25)return"Tengo hambre, mucha hambre…";
+ if(state.water<25)return"¿Me das agua?";
+ if(state.energy<20)return"Tengo sueño ey…";
+ if(state.love<25)return"¿Me acaricias un ratito?";
+ if(state.happy<30)return"Quiero jugar amorr.";
+ return"¡Estoy muy feliz contigo!";
+}
+function say(message){
+ const el=$("speech");el.textContent=message;el.style.display="block";
+ clearTimeout(say.timer);say.timer=setTimeout(()=>el.style.display="none",2600);
+}
+function actionCheck(){
+ if(state.dead||sleeping){if(sleeping)say("Zzz… está durmiendo.");return false}
+ return true;
+}
+function petRabbit(){
+ if(state.dead)return;
+ if(sleeping){say("Zzz…");return}
+ state.love=clamp(state.love+9);state.happy=clamp(state.happy+7);
+ state.energy=clamp(state.energy-1);addXP(2);
+ $("petWrap").classList.remove("happy");void $("petWrap").offsetWidth;
+ $("petWrap").classList.add("happy");
+ const messages=["¡Acariciameee! ♡","¡Esooo!","¡Te quiero mucho!","*salta de felicidad*","¡Un besito para ti!"];
+ say(messages[Math.floor(Math.random()*messages.length)]);
+ render();save();
+}
+function feed(type){
+ if(!actionCheck())return;
+ if(type==="carrot"){
+  if(state.inventory.carrot<=0)return say("No tengo zanahorias. ¡Vamos a la tienda!");
+  state.inventory.carrot--;state.food=clamp(state.food+28);state.happy=clamp(state.happy+4);
+  say("¡Ñam ñam! ¡Me encantan las zanahorias!");
+ }else{
+  if(state.inventory.strawberry<=0)return say("No tengo fresas. ¡Vamos a la tienda!");
+  state.inventory.strawberry--;state.food=clamp(state.food+18);state.happy=clamp(state.happy+10);
+  say("¡Una fresita! 🍓");
+ }
+ addXP(3);recoverHealth();render();save();
+}
+function giveWater(){
+ if(!actionCheck())return;
+ state.water=clamp(state.water+35);state.happy=clamp(state.happy+3);
+ say("¡Gracias por el agua ey! 💧");addXP(2);recoverHealth();render();save();
+}
+function sleepRabbit(){
+ if(state.dead)return;
+ sleeping=true;say("Buenas noches… Zzz ♡");
+ $("petWrap").classList.add("sleeping");render();save();
+}
+function wakeRabbit(){
+ if(state.dead)return;
+ sleeping=false;state.energy=clamp(state.energy+8);
+ $("petWrap").classList.remove("sleeping");
+ say("¡Buenos días! ☀️");render();save();
+}
+function recoverHealth(){
+ if(state.food>35&&state.water>35&&state.happy>30)state.health=clamp(state.health+2);
+}
+function openModal(title,html){
+ $("modalTitle").textContent=title;$("modalContent").innerHTML=html;$("modal").classList.add("open");
+}
+function closeModal(){$("modal").classList.remove("open")}
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal()});
+
+const shopItems=[
+ {id:"carrot",name:"Zanahorias x3",emoji:"🥕",price:8,type:"food"},
+ {id:"strawberry",name:"Fresas x3",emoji:"🍓",price:10,type:"food"},
+ {id:"water",name:"Agüita fresca",emoji:"💧",price:5,type:"water"},
+ {id:"flower",name:"Flor decorativa",emoji:"🌷",price:15,type:"decor"},
+ {id:"teddy",name:"Osito",emoji:"🧸",price:25,type:"decor"},
+ {id:"cloud",name:"Nube de peluche",emoji:"☁️",price:20,type:"decor"},
+ {id:"plant",name:"Planta bonita",emoji:"🪴",price:18,type:"decor"},
+ {id:"cushion",name:"Cojín rosa",emoji:"🎀",price:20,type:"decor"},
+ {id:"star",name:"Estrella brillante",emoji:"⭐",price:30,type:"decor"}
+];
+function openShop(){
+ openModal("🛍️ Tienda",'<p class="small">Compra cositas para el conejito con tus monedas.</p><div class="items">'+shopItems.map(i=>
+ `<div class="item"><div class="emoji">${i.emoji}</div><strong>${i.name}</strong><p>🪙 ${i.price}</p><button onclick="buy('${i.id}')">Comprar</button></div>`).join("")+'</div>');
+}
+function buy(id){
+ const item=shopItems.find(x=>x.id===id);
+ if(!item)return;
+ if(state.coins<item.price)return say("¡Necesitamos más moneditas!");
+ state.coins-=item.price;
+ if(item.type==="food"){
+  state.inventory[id]=(state.inventory[id]||0)+(id==="carrot"||id==="strawberry"?3:1);
+ }else if(item.type==="water"){
+  state.water=clamp(state.water+35);
+ }else{
+  state.inventory.decor.push(id);
+ }
+ say("¡Comprado! Gracias por el regalito ♡");
+ save();render();openShop();
+}
+const costumes=[
+ {id:"santa",name:"Santa",price:45,emoji:"🎅"},
+ {id:"devil",name:"Diablito",price:50,emoji:"😈"},
+ {id:"shrek",name:"Shrek",price:65,emoji:"💚"},
+ {id:"coco",name:"Coco",price:75,emoji:"🐊"}
+];
+function openWardrobe(){
+ openModal("🎀 Vestuario",'<p class="small">Desbloquea atuendos y cambia el look de el conejito.</p><div class="items">'+
+ `<div class="item"><div class="emoji">🐰</div><strong>Natural</strong><button onclick="wear('none')">Usar</button></div>`+
+ costumes.map(c=>`<div class="item"><div class="emoji">${c.emoji}</div><strong>${c.name}</strong><p>🪙 ${c.price}</p><button onclick="unlockCostume('${c.id}')">${state.inventory.costumes.includes(c.id)?"Desbloqueado":"Desbloquear"}</button><button onclick="wear('${c.id}')">Usar</button></div>`).join("")+'</div>');
+}
+function unlockCostume(id){
+ const c=costumes.find(x=>x.id===id);
+ if(state.inventory.costumes.includes(id))return say("¡Ya tienes ese atuendo!");
+ if(state.coins<c.price)return say("Te faltan moneditas.");
+ state.coins-=c.price;state.inventory.costumes.push(id);
+ say("¡Nuevo atuendo desbloqueado!");save();render();openWardrobe();
+}
+function wear(id){
+ if(id!=="none"&&!state.inventory.costumes.includes(id))return say("Primero debes desbloquearlo.");
+ state.costume=id;updateCostume();save();say("¡Qué elegante me veo!");
+}
+function updateCostume(){
+ let back="",front="";
+ switch(state.costume){
+  case"santa":
+   back='<path d="M50 150 Q90 185 130 150" fill="#c93d54" stroke="#fff" stroke-width="7"/>';
+   front='<path d="M54 91 Q90 70 126 91 L117 145 Q90 160 63 145Z" fill="#c93d54"/><path d="M58 91 Q90 65 122 91" fill="none" stroke="#fff" stroke-width="9"/><path d="M64 142 Q90 155 116 142" stroke="#fff" stroke-width="9" fill="none"/><path d="M60 12 Q88 -10 126 25 L112 42 Q80 20 55 42Z" fill="#c93d54" stroke="#fff" stroke-width="6"/><circle cx="126" cy="25" r="9" fill="#fff"/>';
+   break;
+  case"devil":
+   front='<path d="M60 77 L46 27 L78 55 M120 77 L137 27 L103 55" fill="#c94b59" stroke="#9d3645" stroke-width="4"/><path d="M51 145 Q90 165 129 145" fill="none" stroke="#c94b59" stroke-width="9"/><path d="M130 157 Q160 150 151 128" fill="none" stroke="#c94b59" stroke-width="7"/>';
+   break;
+  case"shrek":
+   front='<path d="M49 76 Q20 49 15 78 Q17 102 50 96 M131 76 Q160 49 165 78 Q163 102 130 96" fill="#82b95d" stroke="#4d883d" stroke-width="6"/><path d="M50 150 Q90 168 130 150 L122 177 Q90 190 58 177Z" fill="#a77b4a"/><path d="M70 151 L90 170 L110 151" fill="#e2c18b"/>';
+   break;
+  case"coco":
+   front='<path d="M112 104 Q145 95 163 113 Q166 130 145 137 L113 130Z" fill="#5b9d69" stroke="#36754c" stroke-width="4"/><path d="M135 119 L153 121 L146 128 L135 126Z" fill="#fff"/><path d="M55 151 Q90 165 125 151 L122 180 Q90 193 58 180Z" fill="#4c9866"/><path d="M119 170 Q160 175 155 192 Q139 205 122 187" fill="#4c9866" stroke="#36754c" stroke-width="4"/><circle cx="145" cy="110" r="4" fill="#fff"/>';
+   break;
+ }
+ $("costumeBack").innerHTML=back;$("costumeFront").innerHTML=front;
+}
+function openInventory(){
+ let decor=state.inventory.decor;
+ openModal("🎒 Inventario",`<p>🥕 Zanahorias: <b>${state.inventory.carrot}</b></p><p>🍓 Fresas: <b>${state.inventory.strawberry}</b></p><h2>Decoraciones</h2><div class="items">${
+ decor.length?decor.map((id,i)=>{
+  const item=shopItems.find(x=>x.id===id);
+  return `<div class="item"><div class="emoji">${item?.emoji||"🎁"}</div><strong>${item?.name||id}</strong><button onclick="placeDecor('${id}')">Colocar</button></div>`;
+ }).join(""):'<p class="small">Todavía no tienes decoraciones guardadas.</p>'}</div>`);
+}
+function openDecor(){
+ decorMode=true;selectedDecor=null;
+ openModal("🪴 Decorar habitación",`<p>Elige una decoración de tu inventario y colócala. Después podrás arrastrarla libremente por la habitación.</p><div class="items">${
+ state.inventory.decor.length?state.inventory.decor.map((id,i)=>{
+ const item=shopItems.find(x=>x.id===id);
+ return `<div class="item"><div class="emoji">${item?.emoji||"🌷"}</div><strong>${item?.name||id}</strong><button onclick="placeDecor('${id}')">Colocar</button></div>`;
+ }).join(""):'<p class="small">Compra decoraciones en la tienda para empezar.</p>'}</div>
+ <p class="small">Toca una decoración colocada para seleccionarla y usa los controles para girarla o guardarla.</p>
+ <div class="room-controls"><button class="action" onclick="rotateDecor()">↻ Girar</button><button class="action" onclick="storeDecor()">Guardar</button><button class="action" onclick="decorMode=false;selectedDecor=null;renderDecor();closeModal()">Terminar</button></div>`);
+}
+function placeDecor(id){
+ const idx=state.inventory.decor.indexOf(id);
+ if(idx<0)return;
+ state.inventory.decor.splice(idx,1);
+ const item=shopItems.find(x=>x.id===id);
+ state.decorations.push({id,x:50,y:55,rotation:0,emoji:item?.emoji||"🌷"});
+ renderDecor();save();openDecor();
+}
+function renderDecor(){
+ const layer=$("decorLayer");layer.innerHTML="";
+ state.decorations.forEach((d,i)=>{
+  const el=document.createElement("div");el.className="decor"+(selectedDecor===i?" selected":"");
+  el.textContent=d.emoji;el.style.left=d.x+"%";el.style.top=d.y+"%";
+  el.style.transform=`translate(-50%,-50%) rotate(${d.rotation}deg)`;
+  el.onpointerdown=e=>{
+   if(!decorMode)return;
+   selectedDecor=i;el.setPointerCapture(e.pointerId);
+   const rect=$("room").getBoundingClientRect();
+   const move=ev=>{
+    d.x=clamp((ev.clientX-rect.left)/rect.width*100);
+    d.y=clamp((ev.clientY-rect.top)/rect.height*100);
+    el.style.left=d.x+"%";el.style.top=d.y+"%";
+   };
+   el.onpointermove=move;
+   el.onpointerup=()=>{el.onpointermove=null;save();renderDecor()};
+   renderDecor();
+  };
+  el.onclick=()=>{if(decorMode){selectedDecor=i;renderDecor()}};
+  layer.appendChild(el);
+ });
+}
+function rotateDecor(){
+ if(selectedDecor===null)return say("Selecciona una decoración primero.");
+ state.decorations[selectedDecor].rotation+=45;renderDecor();save();
+}
+function storeDecor(){
+ if(selectedDecor===null)return say("Selecciona una decoración primero.");
+ const d=state.decorations.splice(selectedDecor,1)[0];
+ state.inventory.decor.push(d.id);selectedDecor=null;
+ renderDecor();save();openDecor();
+}
+$("room").addEventListener("click",e=>{
+ if(decorMode||state.dead||sleeping)return;
+ if(e.target.closest(".decor")||e.target.closest("#petWrap"))return;
+ const rect=$("room").getBoundingClientRect();
+ const x=clamp((e.clientX-rect.left)/rect.width*100);
+ $("petWrap").style.left=x+"%";
+ $("petWrap").classList.add("walking");
+ setTimeout(()=>$("petWrap").classList.remove("walking"),650);
+ state.energy=clamp(state.energy-1);state.happy=clamp(state.happy+1);
+ render();save();
+});
+function startGame(){
+ gameScore=0;gameTime=20;gameLevel=1;gameActive=true;
+ openModal("⭐ El jardín de las estrellas",`
+ <p>¡Amor atrapa las estrellas que aparecen en el jardín antes de que termine el tiempo!</p>
+ <div class="gamehud"><span>⭐ <b id="score">0</b></span><span>Nivel <b id="gameLevel">1</b></span><span>⏱ <b id="time">20</b>s</span></div>
+ <div id="gameArea"></div>
+ <p class="small">Consigue puntos para ganar monedas y experiencia.</p>
+ <button class="action" onclick="endGame()">Terminar juego</button>`);
+ spawnStar();
+ clearInterval(gameTimer);
+ gameTimer=setInterval(()=>{
+  if(!gameActive)return;
+  gameTime--;$("time").textContent=gameTime;
+  if(gameTime<=0)endGame();
+ },1000);
+}
+function spawnStar(){
+ if(!gameActive)return;
+ const area=$("gameArea");if(!area)return;
+ area.innerHTML="";
+ const count=Math.min(1+Math.floor(gameScore/5),5);
+ for(let i=0;i<count;i++){
+  const star=document.createElement("button");
+  star.className="starTarget";star.textContent=["⭐","✨","🌟"][Math.floor(Math.random()*3)];
+  star.style.left=(5+Math.random()*85)+"%";
+  star.style.top=(5+Math.random()*80)+"%";
+  star.onclick=()=>{
+   if(!gameActive)return;
+   gameScore++;$("score").textContent=gameScore;
+   gameLevel=1+Math.floor(gameScore/5);$("gameLevel").textContent=gameLevel;
+   spawnStar();
+  };
+  area.appendChild(star);
+ }
+}
+function endGame(){
+ if(!gameActive)return;
+ gameActive=false;clearInterval(gameTimer);
+ const reward=gameScore*2+5;
+ state.coins+=reward;state.happy=clamp(state.happy+Math.min(15,gameScore));
+ state.energy=clamp(state.energy-8);addXP(gameScore*3);
+ if(gameScore>=5)state.gameWins++;
+ save();render();
+ $("modalContent").innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:55px">🏆</div><h2>¡Terminaste!</h2><p>Conseguiste <b>${gameScore}</b> estrellas.</p><h2>🪙 +${reward} monedas</h2><p>Copito está orgulloso de ti.</p><button class="action primary" onclick="closeModal()">¡Genial!</button></div>`;
+}
+function dailyReward(){
+ const today=new Date().toDateString();
+ if(state.lastReward===today)return say("¡Ya recibiste tu regalito de hoy! Vuelve mañana. 🎁");
+ state.lastReward=today;state.coins+=20;
+ state.inventory.carrot++;state.inventory.strawberry++;
+ say("¡Un regalito para ti y Conejito! 🎁");
+ render();save();
+}
+function revive(){
+ if(!state.dead)return;
+ state.revives++;
+ $("reviveCount").textContent=state.revives+" / 7";
+ if(state.revives>=7){
+  state.dead=false;state.revives=0;
+  state.health=50;state.energy=40;state.food=40;state.water=50;
+  state.happy=55;state.love=60;sleeping=false;
+  $("deadScreen").classList.remove("show");
+  say("¡Volví! Gracias por no rendirte conmigo. ♡");
+  render();save();
+ }
+}
+function checkDeath(){
+ if(state.health<=0){
+  state.health=0;state.dead=true;
+  $("deadScreen").classList.add("show");
+  $("reviveCount").textContent="0 / 7";
+ }
+}
+function offlineProgress(){
+ const now=Date.now();
+ const hours=Math.min(8,Math.max(0,(now-(state.last||now))/3600000));
+ if(!state.dead){
+  state.food=clamp(state.food-hours*2.5);
+  state.water=clamp(state.water-hours*3);
+  state.energy=clamp(state.energy-hours*1.8);
+  state.happy=clamp(state.happy-hours*1.2);
+  state.love=clamp(state.love-hours*.7);
+  if(state.food<20||state.water<20)state.health=clamp(state.health-hours*2);
+ }
+ state.last=now;checkDeath();save();
+}
+setInterval(()=>{
+ if(state.dead)return;
+ if(sleeping){
+  state.energy=clamp(state.energy+3);
+  state.health=clamp(state.health+.5);
+ }else{
+  state.food=clamp(state.food-.45);
+  state.water=clamp(state.water-.55);
+  state.energy=clamp(state.energy-.25);
+  state.happy=clamp(state.happy-.2);
+  state.love=clamp(state.love-.12);
+  if(state.food<20||state.water<20||state.energy<10)state.health=clamp(state.health-.8);
+  else if(state.food>60&&state.water>60)state.health=clamp(state.health+.15);
+ }
+ checkDeath();render();save();
+},60000);
+
+offlineProgress();
+render();renderDecor();
+if(state.dead)$("deadScreen").classList.add("show");
+</script>
+</body>
+</html>
